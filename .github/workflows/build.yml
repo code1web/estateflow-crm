@@ -1,0 +1,37 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - run: flutter create --platforms=android --org com.estateflow --project-name estateflow_crm /tmp/estateflow_crm
+
+      - run: |
+          cp pubspec.yaml /tmp/estateflow_crm/
+          cp lib/main.dart /tmp/estateflow_crm/lib/
+          sed -i 's/android:label="estateflow_crm"/android:label="EstateFlow CRM"/' /tmp/estateflow_crm/android/app/src/main/AndroidManifest.xml
+          cd /tmp/estateflow_crm
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings lib
+          flutter build apk --debug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EstateFlow-CRM-APK
+          path: /tmp/estateflow_crm/build/app/outputs/flutter-apk/app-debug.apk
