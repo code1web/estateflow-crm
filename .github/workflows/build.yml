@@ -41,6 +41,10 @@ jobs:
           cp -r lib/. /tmp/estateflow_crm/lib/
           sed -i 's/android:label="estateflow_crm"/android:label="EstateFlow CRM"/' /tmp/estateflow_crm/android/app/src/main/AndroidManifest.xml
 
+      - name: Configure Android notifications
+        run: |
+          python3 android_patch/apply.py
+
       - name: Install Flutter dependencies
         working-directory: /tmp/estateflow_crm
         run: flutter pub get
